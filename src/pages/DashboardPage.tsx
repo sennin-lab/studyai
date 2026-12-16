@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { CalendarDays, Rows3 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AiPlannerPanel } from '../components/timetable/AiPlannerPanel';
-import { ProgressSummary, TodayTimeline, WeekGrid } from '../components/timetable/TimetableViews';
+import { ProgressSummary, TodayTimeline, WeekTable } from '../components/timetable/TimetableViews';
 import { Chip, PageHeader } from '../components/ui';
 import { SUBJECTS } from '../constants';
 import { useStudy } from '../contexts/StudyContext';
@@ -66,7 +66,7 @@ export default function DashboardPage() {
             onAdd={(d) => addBlock({ ...d, plan_date: today })}
           />
         ) : (
-          <WeekGrid blocks={blocks} dates={dates} />
+          <WeekTable blocks={blocks} dates={dates} today={today} />
         )}
       </motion.div>
     </div>

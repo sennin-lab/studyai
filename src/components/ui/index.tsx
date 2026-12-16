@@ -105,6 +105,44 @@ export function Card({
   );
 }
 
+/** カードの上部に色の帯がつくカード（教科などの識別に使う） */
+export function BandCard({
+  band,
+  bandLabel,
+  bandRight,
+  muted,
+  className,
+  children,
+}: {
+  band: string;
+  bandLabel: ReactNode;
+  bandRight?: ReactNode;
+  muted?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={clsx(
+        'flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-elev1 transition-shadow hover:shadow-elev2',
+        className,
+      )}
+    >
+      <div
+        className={clsx(
+          'flex items-center justify-between px-4 py-2 text-xs font-medium',
+          muted ? 'bg-slate-100 text-slate-600' : 'text-white',
+        )}
+        style={muted ? undefined : { backgroundColor: band }}
+      >
+        <span>{bandLabel}</span>
+        {bandRight && <span className="tabular-nums">{bandRight}</span>}
+      </div>
+      <div className="flex flex-1 flex-col p-4">{children}</div>
+    </div>
+  );
+}
+
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
     <div className={clsx('h-2 w-full overflow-hidden rounded-full bg-slate-100', className)}>
