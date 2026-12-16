@@ -21,7 +21,7 @@ export function Button({
   children,
   type = 'button',
   ...props
-}: HTMLMotionProps<'button'> & { variant?: Variant }) {
+}: Omit<HTMLMotionProps<'button'>, 'children'> & { variant?: Variant; children?: ReactNode }) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
 
   return (
@@ -63,7 +63,7 @@ export function IconButton({
   children,
   type = 'button',
   ...props
-}: HTMLMotionProps<'button'> & { label: string }) {
+}: Omit<HTMLMotionProps<'button'>, 'children'> & { label: string; children?: ReactNode }) {
   return (
     <motion.button
       type={type}
@@ -83,7 +83,11 @@ export function IconButton({
 }
 
 /** Material の Elevated Card（ホバーで浮き上がる） */
-export function Card({ className, children, ...props }: HTMLMotionProps<'div'>) {
+export function Card({
+  className,
+  children,
+  ...props
+}: Omit<HTMLMotionProps<'div'>, 'children'> & { children?: ReactNode }) {
   return (
     <motion.div
       layout
