@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
-import { ChevronDown, Paperclip, Send } from 'lucide-react';
+import { ChevronDown, Send } from 'lucide-react';
 import { useState } from 'react';
 import { SUBJECTS } from '../../constants';
-import { useAssignments } from '../../hooks/useSchool';
 import { EASE_STANDARD, listContainer, listItem } from '../../lib/motion';
 import { daysUntil, errMsg, fmtDate } from '../../lib/utils';
-import { Badge, Button, Card, Chip, EmptyState, fieldCls } from '../ui';
+import type { Assignment, Submission } from '../../types';
+import { Badge, Button, Chip, EmptyState, TextField } from '../ui';
 
 const FILTERS = [
   { id: 'all', label: 'すべて' },
@@ -14,10 +14,19 @@ const FILTERS = [
   { id: 'done', label: '提出済み' },
 ] as const;
 
-/** 課題一覧と提出（AI添削なし） */
-export function AssignmentList() {
-  const { assignments, submissions, submit } = useAssignments();
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
+type Filter = (typeof FILTERS)[number]['id'];
+
+/** クラスの課題一覧と提出（AI添削なし） */
+export function AssignmentList({
+  assignments,
+  submissions,
+  onSubmit,
+}: {
+  assignments: Assignment[];
+  submissions: Record<string, Submission>;
+  onSubmit: (id: string, text: string, file: File | null) => Promise<void>;
+}) {
+  const [filter, setFilter] = useState<Filter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -45,7 +54,7 @@ export function AssignmentList() {
     setBusy(true);
     setError(null);
     try {
-      await submit(id, text, file);
+      await onSubmit(id, text, file);
       setOpenId(null);
     } catch (e) {
       setError(errMsg(e));
@@ -70,7 +79,12 @@ export function AssignmentList() {
           const left = daysUntil(a.due_date);
           const isOpen = openId === a.id;
           return (
-            <motion.li key={a.id} variants={listItem} layout className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-elev1">
+            <motion.li
+              key={a.id}
+              variants={listItem}
+              layout
+              className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-elev1"
+            >
               <button
                 type="button"
                 onClick={() => toggle(a.id)}
@@ -82,14 +96,14 @@ export function AssignmentList() {
                     <Badge tone={sub ? 'blue' : 'slate'}>{sub ? '提出済み' : '未提出'}</Badge>
                   </div>
                   <p className="mt-2 truncate font-medium">{a.title}</p>
-                  <p className={clsx('mt-1 text-xs', left < 0 ? 'text-slate-900' : 'text-slate-500')}>
+                  <p className={clsx('mt-1 text-xs', left < 0 && !sub ? 'font-medium text-red-700' : 'text-slate-600')}>
                     締切 {fmtDate(a.due_date)}
                     {!sub && left >= 0 && `（あと${left}日）`}
                     {!sub && left < 0 && '（期限切れ）'}
                   </p>
                 </div>
                 <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3, ease: EASE_STANDARD }}>
-                  <ChevronDown size={18} className="text-slate-400" />
+                  <ChevronDown size={18} className="text-slate-500" />
                 </motion.span>
               </button>
 
@@ -102,20 +116,20 @@ export function AssignmentList() {
                     transition={{ duration: 0.3, ease: EASE_STANDARD }}
                     className="overflow-hidden"
                   >
-                    <div className="space-y-4 border-t border-slate-100 p-5">
-                      <p className="text-sm leading-relaxed text-slate-600">{a.description}</p>
-                      <textarea
-                        className={clsx(fieldCls, 'h-28 resize-none py-2')}
-                        placeholder="解答を入力"
-                        value={text}
-                        onChange={(e) => setText(e.target.value)}
-                      />
-                      <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
-                        <Paperclip size={16} />
-                        <span className="truncate">{file ? file.name : sub?.file_path ? '添付済みのファイルがあります（差し替え可）' : 'ファイルを添付（任意）'}</span>
+                    <div className="space-y-5 border-t border-slate-100 p-5">
+                      <p className="text-sm leading-relaxed text-slate-700">{a.description}</p>
+                      <TextField label="解答" value={text} onChange={setText} multiline rows={5} />
+                      <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-slate-400 p-3 text-sm text-slate-700 hover:bg-slate-50">
+                        <span className="truncate">
+                          {file
+                            ? file.name
+                            : sub?.file_path
+                              ? '添付済みのファイルがあります（差し替え可）'
+                              : 'ファイルを添付（任意）'}
+                        </span>
                         <input type="file" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
                       </label>
-                      {error && <p className="rounded-2xl bg-slate-100 p-3 text-sm">{error}</p>}
+                      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
                       <Button
                         disabled={busy || (!text.trim() && !file && !sub?.file_path)}
                         onClick={() => void send(a.id)}

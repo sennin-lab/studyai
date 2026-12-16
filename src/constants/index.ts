@@ -1,4 +1,6 @@
-import type { AnnouncementCategory, StudyLevel, SubjectKey } from '../types';
+import type {
+  AnnouncementCategory, InquiryCategory, InquiryStatus, StudyLevel, SubjectKey,
+} from '../types';
 
 export const SUBJECTS: Record<SubjectKey, { label: string; color: string }> = {
   math: { label: '数学', color: '#2563EB' },
@@ -29,6 +31,19 @@ export const CATEGORY_META: Record<AnnouncementCategory, string> = {
   test: 'テスト',
   assignment: '課題',
   event: '学校行事',
+};
+
+export const INQUIRY_CATEGORIES: Record<InquiryCategory, string> = {
+  bug: '不具合',
+  usage: '使い方',
+  account: 'アカウント',
+  other: 'その他',
+};
+
+export const INQUIRY_STATUS: Record<InquiryStatus, string> = {
+  open: '受付済み',
+  in_progress: '確認中',
+  answered: '回答済み',
 };
 
 export const FOCUS_PRESETS = [15, 25, 45];

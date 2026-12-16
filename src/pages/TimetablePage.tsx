@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
-import { CalendarDays, Rows3 } from 'lucide-react';
+import { CalendarDays, Rows3, Timer } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AiPlannerPanel } from '../components/timetable/AiPlannerPanel';
 import { ProgressSummary, TodayTimeline, WeekTable } from '../components/timetable/TimetableViews';
-import { Chip, PageHeader } from '../components/ui';
+import { Button, Chip, PageHeader } from '../components/ui';
 import { SUBJECTS } from '../constants';
 import { useStudy } from '../contexts/StudyContext';
 import { useLocalStorage } from '../hooks/useLocalStorage';
@@ -11,8 +11,8 @@ import { useTimetable } from '../hooks/useTimetable';
 import { addDays, minutesBetween, todayStr } from '../lib/utils';
 import type { TimetableBlock } from '../types';
 
-/** メイン画面：AI時間割の作成・実行・調整 */
-export default function DashboardPage() {
+/** 時間割：AI作成・今日のコマ・2週間の表 */
+export default function TimetablePage() {
   const today = todayStr();
   const dates = Array.from({ length: 14 }, (_, i) => addDays(today, i));
   const { blocks, addBlock, deleteBlock, toggleDone, replaceRange, replaceDay } = useTimetable(today, dates[13]);
@@ -28,21 +28,24 @@ export default function DashboardPage() {
   };
 
   const askTutor = (b: TimetableBlock) =>
-    navigate('/tutor', { state: { subject: b.subject, unit: b.unit ?? b.title } });
+    navigate('/ai', { state: { subject: b.subject, unit: b.unit ?? b.title } });
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="今日の学習"
+        title="時間割"
         description="AIが作った時間割を、ここで実行・調整します"
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Chip selected={view === 'today'} onClick={() => setView('today')}>
-              <Rows3 size={12} className="mr-1 inline" />タイムライン
+              <Rows3 size={12} />タイムライン
             </Chip>
             <Chip selected={view === 'week'} onClick={() => setView('week')}>
-              <CalendarDays size={12} className="mr-1 inline" />2週間表
+              <CalendarDays size={12} />2週間表
             </Chip>
+            <Button variant="outlined" className="h-8 px-3 text-xs" onClick={() => navigate('/timer')}>
+              <Timer size={14} /> 集中タイマー
+            </Button>
           </div>
         }
       />

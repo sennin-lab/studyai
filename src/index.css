@@ -8,7 +8,7 @@
   }
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
-    font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', system-ui, sans-serif;
+    font-family: 'Roboto', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', system-ui, sans-serif;
   }
   /* 白をベースにしたサーフェスの選択色 */
   ::selection {

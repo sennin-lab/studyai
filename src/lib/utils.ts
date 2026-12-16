@@ -23,3 +23,6 @@ export const fmtDate = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', weekday: 'short' });
 
 export const errMsg = (e: unknown) => (e instanceof Error ? e.message : '予期しないエラーが発生しました');
+
+export const newId = (): string =>
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
