@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { newId } from '../lib/utils';
-import type { DocContent, DocKind, Doc } from '../types';
+import type { Doc, DocContent, DocKind, SheetContent } from '../types';
 
-export type SavePatch = { title?: string; content?: DocContent };
+export type SavePatch = { title?: string; kind?: DocKind; content?: DocContent };
 
-/** クラス内の自分のワークスペース（メモ・スライド）一覧 */
+/** クラス内の自分のシート一覧 */
 export function useDocuments(classroomId: string) {
   const [docs, setDocs] = useState<Doc[]>([]);
 
@@ -23,17 +22,11 @@ export function useDocuments(classroomId: string) {
     void load();
   }, [load]);
 
-  const create = useCallback(async (kind: DocKind) => {
-    const content: DocContent =
-      kind === 'memo' ? { text: '' } : { slides: [{ id: newId(), title: 'タイトル', body: '' }] };
+  const create = useCallback(async () => {
+    const content: SheetContent = { cards: [] };
     const { data, error } = await supabase
       .from('documents')
-      .insert({
-        classroom_id: classroomId,
-        kind,
-        title: kind === 'memo' ? '無題のメモ' : '無題のスライド',
-        content,
-      })
+      .insert({ classroom_id: classroomId, kind: 'sheet', title: '無題のシート', content })
       .select('id')
       .single();
     if (error) throw new Error(error.message);
@@ -49,7 +42,7 @@ export function useDocuments(classroomId: string) {
   return { docs, create, remove };
 }
 
-/** 1つのドキュメント（編集画面用） */
+/** 1つのシート（編集画面用） */
 export function useDocument(docId: string) {
   const [doc, setDoc] = useState<Doc | null>(null);
   const [loaded, setLoaded] = useState(false);

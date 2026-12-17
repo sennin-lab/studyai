@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
 import {
-  ArrowLeft, Bell, Bot, CalendarDays, Flame, Home, LifeBuoy, LogOut, Pause, Play, Sparkles, type LucideIcon,
+  ArrowLeft, Bell, Bot, CalendarDays, ChevronsLeft, ChevronsRight, Flame, Home, LifeBuoy, LogOut, Pause, Play,
+  type LucideIcon,
 } from 'lucide-react';
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudy } from '../../contexts/StudyContext';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { MOCK_MODE } from '../../lib/env';
 import { resetMockData } from '../../lib/mockSupabase';
 import { EASE_STANDARD } from '../../lib/motion';
@@ -22,15 +24,17 @@ const NAV: NavItem[] = [
 ];
 
 const TOP_LEVEL = NAV.map((n) => n.to);
+const SIDEBAR_OPEN = 288;
+const SIDEBAR_CLOSED = 84;
 
 function titleFor(p: string) {
-  if (p.startsWith('/classrooms/') && p.includes('/docs/')) return 'ワークスペース';
+  if (p.startsWith('/classrooms/') && p.includes('/docs/')) return 'シート';
   if (p.startsWith('/classrooms/')) return 'クラス';
   if (p.startsWith('/timer')) return '集中タイマー';
   return NAV.find((n) => n.match(p))?.label ?? 'StudyMate AI';
 }
 
-/** サイドバー常駐のミニタイマー（デスクトップ） */
+/** サイドバー下部のミニタイマー（開いているときだけ表示） */
 function MiniTimer() {
   const { pomo, label, stats } = useStudy();
   const mm = String(Math.floor(pomo.remaining / 60)).padStart(2, '0');
@@ -53,12 +57,13 @@ function MiniTimer() {
   );
 }
 
-/** アプリの枠：ナビゲーションドロワー（PC）・ナビゲーションバー（スマホ）・上部アプリバー */
+/** アプリの枠：開閉できるサイドバー（PC）・ナビゲーションバー（スマホ）・上部アプリバー */
 export function AppShell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const outlet = useOutlet();
   const { user, signOut } = useAuth();
+  const [collapsed, setCollapsed] = useLocalStorage('ui.sidebarCollapsed', false);
   const isTop = TOP_LEVEL.includes(pathname);
 
   const onLogout = async () => {
@@ -68,13 +73,21 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-slate-50 md:flex">
-      {/* PC：ナビゲーションドロワー */}
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col p-4 md:flex">
-        <div className="flex items-center gap-3 px-3 py-3">
-          <div className="grid h-10 w-10 place-items-center rounded-2xl bg-blue-100 text-blue-900">
-            <Sparkles size={20} />
-          </div>
-          <span className="font-medium text-slate-900">StudyMate AI</span>
+      {/* PC：サイドバー（開閉できる） */}
+      <motion.aside
+        initial={false}
+        animate={{ width: collapsed ? SIDEBAR_CLOSED : SIDEBAR_OPEN }}
+        transition={{ duration: 0.3, ease: EASE_STANDARD }}
+        className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden p-3 md:flex"
+      >
+        <div className={clsx('flex h-12 items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
+          {!collapsed && <span className="truncate font-medium text-slate-900">StudyMate AI</span>}
+          <IconButton
+            label={collapsed ? 'サイドバーを開く' : 'サイドバーを閉じる'}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? <ChevronsRight size={20} /> : <ChevronsLeft size={20} />}
+          </IconButton>
         </div>
 
         <nav className="mt-4 flex flex-col gap-1">
@@ -84,8 +97,13 @@ export function AppShell() {
               <button
                 key={item.to}
                 type="button"
+                title={item.label}
+                aria-label={item.label}
                 onClick={() => navigate(item.to)}
-                className="relative flex h-12 items-center gap-3 rounded-full px-4 text-sm text-slate-700 transition-colors hover:bg-slate-200/60"
+                className={clsx(
+                  'relative flex h-12 items-center rounded-full text-sm text-slate-700 transition-colors hover:bg-slate-200/60',
+                  collapsed ? 'justify-center' : 'gap-3 px-4',
+                )}
               >
                 {active && (
                   <motion.span
@@ -94,26 +112,28 @@ export function AppShell() {
                     transition={{ type: 'spring', stiffness: 400, damping: 34 }}
                   />
                 )}
-                <item.icon size={20} className={clsx('relative', active && 'text-blue-900')} />
-                <span className={clsx('relative', active && 'font-medium text-blue-900')}>{item.label}</span>
+                <item.icon size={20} className={clsx('relative shrink-0', active && 'text-blue-900')} />
+                {!collapsed && (
+                  <span className={clsx('relative truncate', active && 'font-medium text-blue-900')}>{item.label}</span>
+                )}
               </button>
             );
           })}
         </nav>
 
         <div className="mt-auto space-y-3">
-          <div className="flex items-center gap-3 px-3">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-blue-100 text-sm font-medium text-blue-900">
+          <div className={clsx('flex items-center gap-3 px-2', collapsed && 'justify-center')} title={user?.displayName}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-medium text-blue-900">
               {(user?.displayName ?? '?').slice(0, 1)}
             </span>
-            <span className="min-w-0 truncate text-sm text-slate-700">{user?.displayName}</span>
+            {!collapsed && <span className="min-w-0 truncate text-sm text-slate-700">{user?.displayName}</span>}
           </div>
-          <MiniTimer />
+          {!collapsed && <MiniTimer />}
         </div>
-      </aside>
+      </motion.aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* 上部アプリバー（Small top app bar） */}
+        {/* 上部アプリバー */}
         <header className="sticky top-0 z-20 flex h-16 items-center gap-2 bg-white px-3 shadow-elev1 md:px-6">
           {!isTop && (
             <IconButton label="戻る" onClick={() => navigate(-1)}>
@@ -149,7 +169,7 @@ export function AppShell() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.3, ease: EASE_STANDARD }}
-              className="mx-auto max-w-5xl"
+              className="mx-auto max-w-6xl"
             >
               {outlet}
             </motion.div>
@@ -157,7 +177,7 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* スマホ：ナビゲーションバー（Navigation bar。項目は5つまで） */}
+      {/* スマホ：ナビゲーションバー（項目は5つまで） */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex h-20 items-center justify-around border-t border-slate-200 bg-white md:hidden">
         {NAV.map((item) => {
           const active = item.match(pathname);

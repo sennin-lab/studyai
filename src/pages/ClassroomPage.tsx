@@ -5,11 +5,14 @@ import { AnnouncementBoard } from '../components/classroom/AnnouncementBoard';
 import { AssignmentList } from '../components/classroom/AssignmentList';
 import { ComposeDialog } from '../components/classroom/ComposeDialog';
 import { DocList } from '../components/workspace/DocList';
-import { Badge, Card, EmptyState, FAB, Tabs } from '../components/ui';
+import { Badge, Button, Card, Dialog, EmptyState, FAB, Tabs } from '../components/ui';
+import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../contexts/AuthContext';
 import { useClassroom } from '../hooks/useClassrooms';
 import { useAnnouncements, useAssignments } from '../hooks/useClassroomContent';
 import { useDocuments } from '../hooks/useDocuments';
+import { errMsg } from '../lib/utils';
+import type { Doc } from '../types';
 
 type TabId = 'work' | 'assign' | 'notice';
 
@@ -19,10 +22,11 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'notice', label: 'お知らせ' },
 ];
 
-/** クラス画面：ワークスペース・課題・クラスからのお知らせ */
+/** クラス画面：ワークスペース（シート）・課題・クラスからのお知らせ */
 export default function ClassroomPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
   const { user } = useAuth();
   const { classroom, loaded } = useClassroom(id);
   const { assignments, submissions, submit, addAssignment } = useAssignments(id);
@@ -30,19 +34,28 @@ export default function ClassroomPage() {
   const { docs, create, remove } = useDocuments(id);
   const [tab, setTab] = useState<TabId>('work');
   const [compose, setCompose] = useState<'assignment' | 'announcement' | null>(null);
+  const [toDelete, setToDelete] = useState<Doc | null>(null);
 
   if (!loaded) return <div className="h-40 animate-pulse rounded-2xl bg-slate-200/70" />;
   if (!classroom) return <EmptyState>クラスが見つからないか、参加していません。</EmptyState>;
 
   const isOwner = classroom.owner_id === user?.id;
 
-  const onCreateDoc = async (kind: 'memo' | 'slide') => {
-    const newId = await create(kind);
-    navigate(`/classrooms/${id}/docs/${newId}`);
+  const onCreateSheet = async () => {
+    try {
+      const newId = await create();
+      navigate(`/classrooms/${id}/docs/${newId}`);
+    } catch (e) {
+      toast.show(errMsg(e));
+    }
   };
 
-  const onDeleteDoc = (d: { id: string; title: string }) => {
-    if (window.confirm(`「${d.title}」を削除しますか？`)) void remove(d.id);
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    const target = toDelete;
+    setToDelete(null);
+    await remove(target.id);
+    toast.show(`「${target.title}」を削除しました`);
   };
 
   return (
@@ -61,7 +74,12 @@ export default function ClassroomPage() {
       <Tabs items={TABS} value={tab} onChange={setTab} />
 
       {tab === 'work' && (
-        <DocList classroomId={id} docs={docs} onCreate={(k) => void onCreateDoc(k)} onDelete={onDeleteDoc} />
+        <DocList
+          classroomId={id}
+          docs={docs}
+          onCreate={() => void onCreateSheet()}
+          onDelete={(d) => setToDelete(d)}
+        />
       )}
       {tab === 'assign' && (
         <AssignmentList
@@ -88,6 +106,22 @@ export default function ClassroomPage() {
         onAssignment={addAssignment}
         onAnnouncement={addAnnouncement}
       />
+
+      <Dialog
+        open={toDelete !== null}
+        onClose={() => setToDelete(null)}
+        title="シートを削除しますか？"
+        actions={
+          <>
+            <Button variant="text" onClick={() => setToDelete(null)}>キャンセル</Button>
+            <Button onClick={() => void confirmDelete()}>削除する</Button>
+          </>
+        }
+      >
+        <p className="text-sm leading-relaxed text-slate-700">
+          「{toDelete?.title}」の中のカードもすべて消えます。
+        </p>
+      </Dialog>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, type HTMLMotionProps } from 'framer-motion';
 import clsx from 'clsx';
 import { Check } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { EASE_STANDARD } from '../../lib/motion';
 import type { SaveState } from '../../hooks/useAutosave';
 
@@ -293,13 +293,25 @@ export function Dialog({
   title,
   children,
   actions,
+  wide,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   actions?: ReactNode;
+  wide?: boolean;
 }) {
+  // Esc キーで閉じる
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -323,7 +335,10 @@ export function Dialog({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.25, ease: EASE_STANDARD }}
-            className="relative w-full max-w-md rounded-[28px] bg-white p-6 shadow-elev3"
+            className={clsx(
+              'relative max-h-[85vh] w-full overflow-y-auto rounded-[28px] bg-white p-6 shadow-elev3',
+              wide ? 'max-w-2xl' : 'max-w-md',
+            )}
           >
             <h2 className="text-xl font-medium text-slate-900">{title}</h2>
             <div className="mt-4">{children}</div>

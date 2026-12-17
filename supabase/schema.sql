@@ -64,7 +64,7 @@ create table if not exists documents (
   id uuid primary key default gen_random_uuid(),
   classroom_id uuid not null references classrooms(id) on delete cascade,
   owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('memo','slide')),
+  kind text not null check (kind in ('sheet','memo','slide')),
   title text not null default '無題',
   content jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),

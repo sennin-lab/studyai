@@ -3,7 +3,32 @@ export type StudyLevel = 'basic' | 'standard' | 'advanced';
 export type AnnouncementCategory = 'important' | 'test' | 'assignment' | 'event';
 export type InquiryCategory = 'bug' | 'usage' | 'account' | 'other';
 export type InquiryStatus = 'open' | 'in_progress' | 'answered';
-export type DocKind = 'memo' | 'slide';
+export type DocKind = 'sheet' | 'memo' | 'slide'; // sheet が現行。memo / slide は旧形式（読み込み時に変換）
+
+export type CardType = 'text' | 'image' | 'link' | 'checklist';
+export type CardColor = 'white' | 'blue' | 'sky' | 'slate' | 'navy';
+
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+/** シート上のカード（ロイロノートのカードに相当） */
+export interface SheetCard {
+  id: string;
+  type: CardType;
+  title: string;
+  color: CardColor;
+  body: string; // テキスト本文・リンクのメモ・画像のキャプション
+  url: string; // リンク
+  image: string; // 画像（data URL）
+  items: ChecklistItem[]; // チェックリスト
+}
+
+export interface SheetContent {
+  cards: SheetCard[];
+}
 
 export interface AppUser {
   id: string;
@@ -110,7 +135,7 @@ export interface SlideContent {
   slides: Slide[];
 }
 
-export type DocContent = MemoContent | SlideContent;
+export type DocContent = SheetContent | MemoContent | SlideContent;
 
 export interface Doc {
   id: string;

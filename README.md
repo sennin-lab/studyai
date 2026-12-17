@@ -9,7 +9,7 @@ React + TypeScript + Vite / Tailwind CSS / Framer Motion（Material Design 3 の
 | `/welcome` | 新規登録・ログイン |
 | `/` | ホーム：所属クラスの一覧、時間割・お知らせ・お問い合わせ・AI への入口 |
 | `/classrooms/:id` | クラス：ワークスペース / 課題 / クラスからのお知らせ |
-| `/classrooms/:id/docs/:docId` | ワークスペースの編集（メモ・スライド、自動保存、プレゼン表示） |
+| `/classrooms/:id/docs/:docId` | ワークスペースのシート（カードボード。ドラッグで並べ替え、自動保存） |
 | `/timetable` | 時間割（AI作成・今日のコマ・2週間表） |
 | `/timer` | 集中タイマー |
 | `/ai` | AI先生・4択クイズ・暗記カード |
@@ -58,7 +58,7 @@ src/
 │   ├── auth/        新規登録・ログイン
 │   ├── home/        クラス一覧・参加/作成ダイアログ
 │   ├── classroom/   課題・お知らせ・投稿ダイアログ
-│   ├── workspace/   ワークスペース一覧・メモ・スライド
+│   ├── workspace/   ワークスペース一覧・シート（カードボード）
 │   ├── inquiry/     お問い合わせ
 │   ├── timetable/ tutor/ study/ timer/   学習機能
 ├── contexts/        認証・学習状態

@@ -21,9 +21,7 @@ export default function WelcomePage() {
           transition={{ duration: 0.5, ease: EASE_STANDARD }}
           className="space-y-6"
         >
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-blue-100 text-blue-900">
-            <Sparkles size={26} />
-          </div>
+          <p className="text-sm font-medium tracking-wide text-blue-900">StudyMate AI</p>
           <h1 className="text-4xl font-normal leading-tight text-slate-900 md:text-5xl">
             学習も課題も、
             <br />

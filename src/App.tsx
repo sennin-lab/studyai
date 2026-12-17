@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
+import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { StudyProvider } from './contexts/StudyContext';
 import AiPage from './pages/AiPage';
@@ -19,13 +20,13 @@ function Splash() {
   return (
     <div className="grid min-h-screen place-items-center bg-slate-50 p-8 text-center">
       <div className="space-y-4">
-        <motion.div
-          animate={{ scale: [1, 1.08, 1] }}
+        <motion.p
+          animate={{ opacity: [0.4, 1, 0.4] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-          className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-100 text-blue-900 shadow-elev2"
+          className="text-lg font-medium text-blue-900"
         >
-          <Sparkles size={26} />
-        </motion.div>
+          StudyMate AI
+        </motion.p>
         <p className="text-sm text-slate-600">読み込んでいます…</p>
       </div>
     </div>
@@ -52,6 +53,7 @@ function GuestOnly({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <ToastProvider>
       <AuthProvider>
         <Routes>
           <Route path="/welcome" element={<GuestOnly><WelcomePage /></GuestOnly>} />
@@ -76,6 +78,7 @@ export default function App() {
           </Route>
         </Routes>
       </AuthProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }
